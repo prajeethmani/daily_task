@@ -1,16 +1,17 @@
 'use client';
 
 import { useTask } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { ViewMode } from '@/types';
 import { motion } from 'framer-motion';
 import {
-    BarChart3,
-    ListTodo,
-    Moon,
-    Settings,
-    Sparkles,
-    Sun,
-    Target
+  BarChart3,
+  ListTodo,
+  Moon,
+  Settings,
+  Sparkles,
+  Sun,
+  Target
 } from 'lucide-react';
 import React from 'react';
 
@@ -21,6 +22,7 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const { tasks } = useTask();
+  const { theme, toggleTheme } = useTheme();
   const completedToday = tasks.filter(t => t.completed).length;
   const totalTasks = tasks.length;
   const progress = totalTasks > 0 ? (completedToday / totalTasks) * 100 : 0;
@@ -32,7 +34,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   ];
 
   return (
-    <aside className="hidden lg:flex flex-col w-72 bg-gray-900/50 border-r border-gray-800 h-screen sticky top-0">
+    <aside className={`hidden lg:flex flex-col w-72 border-r h-screen sticky top-0 ${
+      theme === 'dark' ? 'bg-gray-900/50 border-gray-800' : 'bg-white border-gray-200'
+    }`}>
       {/* Logo */}
       <div className="p-6">
         <motion.div
@@ -44,8 +48,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">DailyTask</h1>
-            <p className="text-xs text-gray-500">Stay productive</p>
+            <h1 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>DailyTask</h1>
+            <p className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>Stay productive</p>
           </div>
         </motion.div>
       </div>
@@ -55,19 +59,23 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-gradient-to-br from-purple-600/20 to-pink-600/20 border border-purple-500/30 rounded-xl p-4"
+          className={`bg-gradient-to-br rounded-xl p-4 ${
+            theme === 'dark' 
+              ? 'from-purple-600/20 to-pink-600/20 border border-purple-500/30' 
+              : 'from-purple-100 to-pink-100 border border-purple-200'
+          }`}
         >
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm text-gray-300">Today&apos;s Progress</span>
+            <span className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Today&apos;s Progress</span>
             <Target className="w-4 h-4 text-purple-400" />
           </div>
           
           <div className="flex items-end justify-between mb-2">
-            <span className="text-2xl font-bold text-white">{progress.toFixed(0)}%</span>
-            <span className="text-sm text-gray-400">{completedToday}/{totalTasks}</span>
+            <span className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{progress.toFixed(0)}%</span>
+            <span className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>{completedToday}/{totalTasks}</span>
           </div>
           
-          <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div className={`h-2 rounded-full overflow-hidden ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`}>
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
@@ -80,7 +88,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
 
       {/* Navigation */}
       <nav className="flex-1 px-4">
-        <p className="text-xs text-gray-500 uppercase tracking-wider mb-3 px-3">Menu</p>
+        <p className={`text-xs uppercase tracking-wider mb-3 px-3 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Menu</p>
         <ul className="space-y-1">
           {navItems.map((item, index) => {
             const Icon = item.icon;
@@ -98,7 +106,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                     isActive
                       ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
-                      : 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                      : theme === 'dark'
+                      ? 'text-gray-400 hover:text-white hover:bg-gray-800/50'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -116,15 +126,21 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
         </ul>
       </nav>
 
-      {/* Footer */}
-      <div className="p-4 border-t border-gray-800">
-        <div className="flex items-center justify-between text-gray-500 text-sm">
+      {/* Footer with Theme Toggle */}
+      <div className={`p-4 border-t ${theme === 'dark' ? 'border-gray-800' : 'border-gray-200'}`}>
+        <div className={`flex items-center justify-between text-sm ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
           <span>© 2024 DailyTask</span>
-          <div className="flex items-center gap-1">
-            <Moon className="w-4 h-4" />
-            <span>/</span>
-            <Sun className="w-4 h-4" />
-          </div>
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={toggleTheme}
+            className={`p-2 rounded-lg transition-colors ${
+              theme === 'dark' ? 'hover:bg-gray-800 text-yellow-400' : 'hover:bg-gray-100 text-gray-600'
+            }`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </motion.button>
         </div>
       </div>
     </aside>

@@ -1,7 +1,7 @@
 'use client';
 
 import { getDailyQuote, getRandomQuote } from '@/data/quotes';
-import { Quote, Task, TimeFilter, ViewMode } from '@/types';
+import { OverallStreak, Quote, Task, TimeFilter, ViewMode } from '@/types';
 import {
     addTask as addTaskToStorage,
     deleteTask as deleteTaskFromStorage,
@@ -10,6 +10,7 @@ import {
     toggleTaskComplete as toggleTaskInStorage,
     updateTask as updateTaskInStorage
 } from '@/utils/storage';
+import { createDefaultStreak, getOverallStreak, sendStreakAlert } from '@/utils/streaks';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -21,9 +22,11 @@ interface TaskContextType {
   isLoading: boolean;
   searchQuery: string;
   selectedCategory: string | null;
+  overallStreak: OverallStreak;
+  userId?: string;
   
   // Actions
-  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'completed'>) => void;
+  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'completed' | 'streak'>) => void;
   updateTask: (task: Task) => void;
   deleteTask: (taskId: string) => void;
   toggleTaskComplete: (taskId: string) => void;
@@ -33,6 +36,8 @@ interface TaskContextType {
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (category: string | null) => void;
   getFilteredTasks: () => Task[];
+  setUserId: (userId?: string) => void;
+  refreshStreak: () => void;
 }
 
 const TaskContext = createContext<TaskContextType | undefined>(undefined);
@@ -57,45 +62,67 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | undefined>(undefined);
+  const [overallStreak, setOverallStreak] = useState<OverallStreak>(getOverallStreak());
 
-  // Load tasks from localStorage on mount
+  // Load tasks from localStorage on mount or when userId changes
   useEffect(() => {
-    const loadedTasks = getTasks();
+    const loadedTasks = getTasks(userId);
     setTasks(loadedTasks);
+    setOverallStreak(getOverallStreak());
     setIsLoading(false);
-  }, []);
+  }, [userId]);
 
   // Save daily record when tasks change
   useEffect(() => {
     if (!isLoading && tasks.length > 0) {
-      saveDailyRecord(tasks);
+      saveDailyRecord(tasks, userId);
     }
-  }, [tasks, isLoading]);
+  }, [tasks, isLoading, userId]);
 
-  const addTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'completed'>) => {
+  const refreshStreak = () => {
+    setOverallStreak(getOverallStreak());
+  };
+
+  const addTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'completed' | 'streak'>) => {
     const newTask: Task = {
       ...taskData,
       id: uuidv4(),
       createdAt: new Date().toISOString(),
-      completed: false
+      completed: false,
+      streak: createDefaultStreak()
     };
-    const updatedTasks = addTaskToStorage(newTask);
+    const updatedTasks = addTaskToStorage(newTask, userId);
     setTasks(updatedTasks);
   };
 
   const updateTask = (task: Task) => {
-    const updatedTasks = updateTaskInStorage(task);
+    const updatedTasks = updateTaskInStorage(task, userId);
     setTasks(updatedTasks);
   };
 
   const deleteTask = (taskId: string) => {
-    const updatedTasks = deleteTaskFromStorage(taskId);
+    const updatedTasks = deleteTaskFromStorage(taskId, userId);
     setTasks(updatedTasks);
   };
 
   const toggleTaskComplete = (taskId: string) => {
-    const updatedTasks = toggleTaskInStorage(taskId);
+    const task = tasks.find(t => t.id === taskId);
+    const wasCompleted = task?.completed;
+    
+    const updatedTasks = toggleTaskInStorage(taskId, userId);
     setTasks(updatedTasks);
+    
+    // Check for streak milestones and send alerts
+    const updatedTask = updatedTasks.find(t => t.id === taskId);
+    if (updatedTask && !wasCompleted && updatedTask.completed) {
+      const streak = updatedTask.streak.currentStreak;
+      if (streak > 0 && (streak === 7 || streak === 30 || streak % 50 === 0)) {
+        sendStreakAlert(streak, updatedTask.title);
+      }
+    }
+    
+    refreshStreak();
   };
 
   const refreshQuote = () => {
@@ -127,6 +154,8 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
     isLoading,
     searchQuery,
     selectedCategory,
+    overallStreak,
+    userId,
     addTask,
     updateTask,
     deleteTask,
@@ -136,7 +165,9 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
     refreshQuote,
     setSearchQuery,
     setSelectedCategory,
-    getFilteredTasks
+    getFilteredTasks,
+    setUserId,
+    refreshStreak
   };
 
   return (

@@ -93,12 +93,12 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, editTask }) => {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed inset-x-4 top-1/2 -translate-y-1/2 md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-lg bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl z-50"
+            className="fixed inset-2 sm:inset-x-4 sm:inset-y-auto sm:top-1/2 sm:-translate-y-1/2 md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-lg bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl z-50 overflow-y-auto max-h-[calc(100vh-1rem)] sm:max-h-[calc(100vh-2rem)]"
           >
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               {/* Header */}
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                   {editTask ? (
                     <>
                       <Save className="w-5 h-5 text-purple-400" />
@@ -122,7 +122,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, editTask }) => {
               </div>
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
                 {/* Title */}
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -133,7 +133,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, editTask }) => {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Enter task title..."
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all"
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all text-sm sm:text-base"
                     autoFocus
                   />
                 </div>
@@ -148,12 +148,12 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, editTask }) => {
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Add a description..."
                     rows={3}
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all resize-none"
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all resize-none text-sm sm:text-base"
                   />
                 </div>
 
                 {/* Category & Priority */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
                       Category
@@ -161,7 +161,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, editTask }) => {
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as TaskCategory)}
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all capitalize"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all capitalize text-sm sm:text-base"
                     >
                       {categories.map((cat) => (
                         <option key={cat} value={cat} className="capitalize">
@@ -178,7 +178,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, editTask }) => {
                     <select
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all capitalize"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all capitalize text-sm sm:text-base"
                     >
                       {priorities.map((p) => (
                         <option key={p} value={p} className="capitalize">

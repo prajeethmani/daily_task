@@ -9,6 +9,46 @@ export interface Task {
   priority: TaskPriority;
   recurring: boolean;
   recurringPattern?: RecurringPattern;
+  // Streak tracking
+  streak: TaskStreak;
+}
+
+export interface TaskStreak {
+  currentStreak: number;
+  longestStreak: number;
+  lastCompletedDate?: string;
+  completionHistory: string[]; // Array of dates when task was completed
+}
+
+export interface OverallStreak {
+  currentDayStreak: number;
+  longestDayStreak: number;
+  lastActiveDate?: string;
+  activeDays: string[]; // Array of dates with at least one completed task
+}
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatar?: string;
+  createdAt: string;
+  preferences: UserPreferences;
+}
+
+export interface UserPreferences {
+  theme: 'dark' | 'light';
+  notificationsEnabled: boolean;
+  notificationTime: string; // Format: "HH:MM"
+  soundEnabled: boolean;
+}
+
+export interface NotificationSettings {
+  enabled: boolean;
+  dailyReminderTime: string;
+  taskReminders: boolean;
+  streakAlerts: boolean;
+  soundEnabled: boolean;
 }
 
 export type TaskCategory = 
@@ -69,5 +109,11 @@ export interface Quote {
   author: string;
 }
 
-export type ViewMode = 'tasks' | 'analytics' | 'settings';
+export type ViewMode = 'tasks' | 'analytics' | 'settings' | 'login';
 export type TimeFilter = 'day' | 'week' | 'month' | 'year';
+
+export interface AuthState {
+  isAuthenticated: boolean;
+  user: User | null;
+  isLoading: boolean;
+}

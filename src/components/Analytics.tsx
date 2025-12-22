@@ -2,25 +2,26 @@
 
 import { DailyRecord, TimeFilter } from '@/types';
 import {
-    exportToCSV,
-    exportToJSON,
-    formatDate,
-    getMonthlyStats,
-    getRecords,
-    getWeeklyStats,
-    getYearlyStats
+  exportToCSV,
+  exportToJSON,
+  formatDate,
+  getMonthlyStats,
+  getRecords,
+  getWeeklyStats,
+  getYearlyStats
 } from '@/utils/storage';
 import { motion } from 'framer-motion';
+import { jsPDF } from 'jspdf';
 import {
-    Award,
-    BarChart3,
-    Calendar,
-    ChevronLeft,
-    ChevronRight,
-    Download,
-    Flame,
-    Target,
-    TrendingUp
+  Award,
+  BarChart3,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Flame,
+  Target,
+  TrendingUp
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
@@ -100,6 +101,127 @@ const Analytics: React.FC = () => {
 
   const handleExportCSV = () => {
     exportToCSV(records, `dailytask-records-${new Date().toISOString().split('T')[0]}.csv`);
+  };
+
+  const handleExportPDF = () => {
+    // Create proper PDF using jsPDF
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    
+    // Title
+    doc.setFontSize(24);
+    doc.setTextColor(128, 0, 128);
+    doc.text('DailyTask', pageWidth / 2, 20, { align: 'center' });
+    
+    doc.setFontSize(14);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Analytics Report', pageWidth / 2, 30, { align: 'center' });
+    
+    // Report info
+    doc.setFontSize(10);
+    doc.setTextColor(150, 150, 150);
+    doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth / 2, 38, { align: 'center' });
+    doc.text(`Period: ${getPeriodLabel()}`, pageWidth / 2, 44, { align: 'center' });
+    
+    // Divider line
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, 50, pageWidth - 20, 50);
+    
+    // Summary Statistics Section
+    doc.setFontSize(16);
+    doc.setTextColor(60, 60, 60);
+    doc.text('Summary Statistics', 20, 62);
+    
+    // Stats boxes
+    const boxY = 68;
+    const boxHeight = 25;
+    const boxWidth = (pageWidth - 50) / 4;
+    
+    // Total Tasks
+    doc.setFillColor(240, 240, 255);
+    doc.roundedRect(20, boxY, boxWidth, boxHeight, 3, 3, 'F');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Total Tasks', 20 + boxWidth/2, boxY + 8, { align: 'center' });
+    doc.setFontSize(16);
+    doc.setTextColor(80, 80, 200);
+    doc.text(stats.totalTasks.toString(), 20 + boxWidth/2, boxY + 19, { align: 'center' });
+    
+    // Completed
+    doc.setFillColor(240, 255, 240);
+    doc.roundedRect(25 + boxWidth, boxY, boxWidth, boxHeight, 3, 3, 'F');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Completed', 25 + boxWidth + boxWidth/2, boxY + 8, { align: 'center' });
+    doc.setFontSize(16);
+    doc.setTextColor(80, 200, 80);
+    doc.text(stats.completedTasks.toString(), 25 + boxWidth + boxWidth/2, boxY + 19, { align: 'center' });
+    
+    // Completion Rate
+    doc.setFillColor(255, 250, 240);
+    doc.roundedRect(30 + boxWidth*2, boxY, boxWidth, boxHeight, 3, 3, 'F');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Completion Rate', 30 + boxWidth*2 + boxWidth/2, boxY + 8, { align: 'center' });
+    doc.setFontSize(16);
+    doc.setTextColor(200, 150, 80);
+    doc.text(`${stats.completionRate.toFixed(1)}%`, 30 + boxWidth*2 + boxWidth/2, boxY + 19, { align: 'center' });
+    
+    // Streak
+    doc.setFillColor(255, 240, 240);
+    doc.roundedRect(35 + boxWidth*3, boxY, boxWidth, boxHeight, 3, 3, 'F');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Current Streak', 35 + boxWidth*3 + boxWidth/2, boxY + 8, { align: 'center' });
+    doc.setFontSize(16);
+    doc.setTextColor(200, 100, 80);
+    doc.text(`${streak} days`, 35 + boxWidth*3 + boxWidth/2, boxY + 19, { align: 'center' });
+    
+    // Recent Activity Section
+    doc.setFontSize(16);
+    doc.setTextColor(60, 60, 60);
+    doc.text('Recent Activity', 20, 110);
+    
+    // Table header
+    doc.setFillColor(245, 245, 250);
+    doc.rect(20, 115, pageWidth - 40, 10, 'F');
+    doc.setFontSize(10);
+    doc.setTextColor(80, 80, 80);
+    doc.text('Date', 25, 122);
+    doc.text('Completed', 80, 122);
+    doc.text('Total', 120, 122);
+    doc.text('Rate', 155, 122);
+    
+    // Table rows
+    const recentRecords = records.slice(-10).reverse();
+    let rowY = 130;
+    doc.setFontSize(9);
+    
+    recentRecords.forEach((record, index) => {
+      if (index % 2 === 0) {
+        doc.setFillColor(250, 250, 255);
+        doc.rect(20, rowY - 5, pageWidth - 40, 10, 'F');
+      }
+      doc.setTextColor(60, 60, 60);
+      doc.text(formatDate(record.date), 25, rowY);
+      doc.setTextColor(80, 200, 80);
+      doc.text(record.completedCount.toString(), 80, rowY);
+      doc.setTextColor(80, 80, 200);
+      doc.text(record.totalCount.toString(), 120, rowY);
+      doc.setTextColor(record.completionRate >= 70 ? 80 : record.completionRate >= 40 ? 200 : 200, 
+                       record.completionRate >= 70 ? 200 : record.completionRate >= 40 ? 150 : 80, 
+                       80);
+      doc.text(`${record.completionRate.toFixed(0)}%`, 155, rowY);
+      rowY += 10;
+    });
+    
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text('Generated by DailyTask App', pageWidth / 2, 285, { align: 'center' });
+    
+    // Save the PDF
+    doc.save(`dailytask-report-${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   // Calculate streak
@@ -197,6 +319,15 @@ const Analytics: React.FC = () => {
 
         {/* Export Buttons */}
         <div className="flex gap-2">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleExportPDF}
+            className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-500 rounded-lg text-sm text-white hover:from-purple-500 hover:to-pink-400 transition-all flex items-center gap-2 shadow-lg shadow-purple-500/25"
+          >
+            <Download className="w-4 h-4" />
+            PDF
+          </motion.button>
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}

@@ -1,12 +1,23 @@
 'use client';
 
 import { useTask } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { motion } from 'framer-motion';
 import { RefreshCw, Sparkles } from 'lucide-react';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 const QuoteCard: React.FC = () => {
   const { quote, refreshQuote } = useTask();
+  const { theme } = useTheme();
+
+  // Auto refresh quote every 20 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refreshQuote();
+    }, 20000); // 20 seconds
+
+    return () => clearInterval(interval);
+  }, [refreshQuote]);
 
   return (
     <motion.div
@@ -14,7 +25,7 @@ const QuoteCard: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 p-1"
     >
-      <div className="relative bg-gray-900/90 backdrop-blur-sm rounded-xl p-6">
+      <div className={`relative backdrop-blur-sm rounded-xl p-6 ${theme === 'dark' ? 'bg-gray-900/90' : 'bg-white/90'}`}>
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
           <motion.div
             animate={{
@@ -52,7 +63,7 @@ const QuoteCard: React.FC = () => {
             key={quote.text}
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="text-xl md:text-2xl font-medium text-white mb-4 leading-relaxed"
+            className={`text-xl md:text-2xl font-medium mb-4 leading-relaxed ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
           >
             &ldquo;{quote.text}&rdquo;
           </motion.blockquote>
@@ -63,7 +74,7 @@ const QuoteCard: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="text-gray-300 italic"
+              className={`italic ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
             >
               — {quote.author}
             </motion.p>

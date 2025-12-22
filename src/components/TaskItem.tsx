@@ -1,6 +1,7 @@
 'use client';
 
 import { useTask } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { Task, TaskCategory, TaskPriority } from '@/types';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -8,11 +9,13 @@ import {
     Circle,
     Clock,
     Edit3,
+    Flame,
     MoreVertical,
     Repeat,
     Star,
     Tag,
-    Trash2
+    Trash2,
+    Trophy
 } from 'lucide-react';
 import React, { useState } from 'react';
 
@@ -38,6 +41,7 @@ const priorityColors: Record<TaskPriority, string> = {
 
 const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
   const { toggleTaskComplete, deleteTask } = useTask();
+  const { theme } = useTheme();
   const [showMenu, setShowMenu] = useState(false);
 
   const handleToggle = () => {
@@ -58,8 +62,10 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
       whileHover={{ scale: 1.02 }}
       className={`relative group rounded-xl border backdrop-blur-sm transition-all duration-300 ${
         task.completed 
-          ? 'bg-gray-800/30 border-gray-700/50' 
-          : 'bg-gray-800/50 border-gray-700 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10'
+          ? theme === 'dark' ? 'bg-gray-800/30 border-gray-700/50' : 'bg-gray-50 border-gray-200'
+          : theme === 'dark'
+          ? 'bg-gray-800/50 border-gray-700 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10'
+          : 'bg-white border-gray-200 hover:border-purple-400 hover:shadow-lg hover:shadow-purple-500/10'
       }`}
     >
       <div className="p-4">
@@ -88,7 +94,7 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
                 >
-                  <Circle className="w-6 h-6 text-gray-500 hover:text-purple-400 transition-colors" />
+                  <Circle className={`w-6 h-6 hover:text-purple-400 transition-colors ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -100,7 +106,7 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
               <h3 className={`font-medium transition-all ${
                 task.completed 
                   ? 'text-gray-500 line-through' 
-                  : 'text-white'
+                  : theme === 'dark' ? 'text-white' : 'text-gray-900'
               }`}>
                 {task.title}
               </h3>
@@ -111,7 +117,9 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
             
             {task.description && (
               <p className={`text-sm mb-3 ${
-                task.completed ? 'text-gray-600' : 'text-gray-400'
+                task.completed 
+                  ? theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
+                  : theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
               }`}>
                 {task.description}
               </p>
@@ -119,6 +127,28 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
 
             {/* Tags */}
             <div className="flex flex-wrap items-center gap-2">
+              {/* Streak Badge */}
+              {(task.streak?.currentStreak > 0 || task.streak?.longestStreak > 0) && (
+                <div className="flex items-center gap-1">
+                  {task.streak?.currentStreak > 0 && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-orange-500/20 text-orange-400 rounded-full text-xs font-medium border border-orange-500/30"
+                    >
+                      <Flame className="w-3 h-3" />
+                      {task.streak.currentStreak} day{task.streak.currentStreak > 1 ? 's' : ''}
+                    </motion.span>
+                  )}
+                  {task.streak?.longestStreak > task.streak?.currentStreak && task.streak?.longestStreak > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-yellow-500/20 text-yellow-500 rounded-full text-xs font-medium border border-yellow-500/30">
+                      <Trophy className="w-3 h-3" />
+                      {task.streak.longestStreak}
+                    </span>
+                  )}
+                </div>
+              )}
+              
               <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded-full border ${categoryColors[task.category]}`}>
                 <Tag className="w-3 h-3" />
                 {task.category}
@@ -129,7 +159,7 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
                 {task.priority}
               </span>
 
-              <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+              <span className={`inline-flex items-center gap-1 text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
                 <Clock className="w-3 h-3" />
                 {new Date(task.createdAt).toLocaleDateString()}
               </span>
@@ -142,7 +172,11 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setShowMenu(!showMenu)}
-              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700/50 transition-colors"
+              className={`p-2 rounded-lg transition-colors ${
+                theme === 'dark' 
+                  ? 'text-gray-400 hover:text-white hover:bg-gray-700/50' 
+                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
+              }`}
             >
               <MoreVertical className="w-5 h-5" />
             </motion.button>
@@ -153,14 +187,20 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onEdit }) => {
                   initial={{ opacity: 0, scale: 0.95, y: -10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                  className="absolute right-0 top-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden z-10"
+                  className={`absolute right-0 top-full mt-1 border rounded-lg shadow-xl overflow-hidden z-10 ${
+                    theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+                  }`}
                 >
                   <button
                     onClick={() => {
                       onEdit(task);
                       setShowMenu(false);
                     }}
-                    className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
+                    className={`flex items-center gap-2 w-full px-4 py-2 text-sm transition-colors ${
+                      theme === 'dark' 
+                        ? 'text-gray-300 hover:bg-gray-700 hover:text-white' 
+                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                    }`}
                   >
                     <Edit3 className="w-4 h-4" />
                     Edit
